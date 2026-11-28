@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tirador - Dades del Soci</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../shared/css/base.css">
+    <link rel="stylesheet" href="../../shared/css/components.css">
+</head>
+<body class="flex items-center justify-center min-h-screen p-4" onload="loadMemberInfo()">
+
+    <!-- Targeta central blanca -->
+    <div class="w-full max-w-md p-8 bg-white rounded-2xl shadow-2xl text-slate-800">
+
+       <!-- Capçalera -->
+        <div class="text-center mb-8 flex flex-col items-center">
+            <!-- Logo de l'associació -->
+            <div class="mb-4 w-24 h-24 rounded-full bg-emerald-50 shadow-md flex items-center justify-center border border-emerald-200 overflow-hidden p-1">
+                <img src="../../shared/resources/images/logo.png" alt="Logo El Tirador" class="w-full h-full object-contain">
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Associació El Tirador</h1>
+            <p id="subtitle" class="text-sm text-emerald-700 font-medium mt-1">Dades del Soci</p>
+        </div>
+
+        <!-- Dades personals del soci -->
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-3 border-b border-slate-200 pb-2">Les teves Dades Personals</h3>
+            <div class="space-y-2.5 text-sm text-slate-700">
+                <p class="flex justify-between"><strong class="text-slate-500">Nom:</strong> <span id="valNom" class="font-semibold text-slate-900"></span></p>
+                <p class="flex justify-between"><strong class="text-slate-500">Email:</strong> <span id="valEmail" class="font-semibold text-slate-900"></span></p>
+                <p class="flex justify-between"><strong class="text-slate-500">Telèfon:</strong> <span id="valTelefon" class="font-semibold text-slate-900"></span></p>
+                <p class="flex justify-between"><strong class="text-slate-500">Estat:</strong> <span id="valEstat" class="text-emerald-700 font-bold"></span></p>
+            </div>
+        </div>
+
+        <button onclick="logout('../../index.html')"
+            class="w-full mt-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition duration-200 text-sm cursor-pointer border border-slate-300">
+            Tancar Sessió
+        </button>
+
+        <!-- Peu de pàgina -->
+        <div class="mt-8 text-center text-xs text-slate-400 font-medium">
+            Powered by Associació El Tirador
+        </div>
+    </div>
+
+    <!-- Scripts compartits i del cas d'ús -->
+    <script src="../../shared/js/session.js"></script>
+    <script src="infoSoci.js"></script>
+</body>
+</html>

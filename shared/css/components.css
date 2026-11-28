@@ -1,0 +1,10 @@
+/* Components reutilitzats per totes les pantalles */
+
+.btn-tirador {
+    background-color: #1b4d3e;
+    color: #ffffff;
+}
+
+.btn-tirador:hover {
+    background-color: #123529;
+}
