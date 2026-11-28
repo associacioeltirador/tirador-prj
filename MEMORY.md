@@ -4,11 +4,11 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 
 ## Estado actual (2026-11-28)
 
-- Rama de trabajo: `first-steps-IA-reestructuracion-proyecto` (creada desde `main`); aquí se commitea toda la reestructuración. Pusheada a `origin` con upstream configurado (commit `6541f97`).
+- Sesión cerrada: reestructuración commiteada en `first-steps-IA-reestructuracion-proyecto` (`6541f97`, `4e0e3d2`), pusheada y mergeada en `main` mediante PR #1 (merge commit `faccb2d`). `main` local y `origin/main` están sincronizados; la rama mergeada aún existe y se puede borrar.
 - Estructura por caso de uso: `index.html` en la raíz; `features/login/login.js`, `features/infoSoci/{infoSoci.html,infoSoci.js}`; `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/resources/images/logo.png`.
 - `index.html` es solo el acceso: se quitó `dashboardSection`. Tras un login correcto redirige a `features/infoSoci/infoSoci.html`.
 - `infoSoci` lee los datos del socio desde `sessionStorage` (`tirador_soci`) y vuelve al login si no hay token. `logout(redirectTo)` limpia la sesión y redirige.
-- `AGENTS.md` y `MEMORY.md` sin commitear; documentación en español, comentarios de código en catalán.
+- `AGENTS.md` y `MEMORY.md` ya commiteados y publicados; documentación en español, comentarios de código en catalán.
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
 - Verificado en local con `python3 -m http.server 8000`: `/`, `infoSoci` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
 
@@ -27,8 +27,9 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 - Anunciar una edición no es hacerla: revisar `git status`/`git diff` antes de cerrar una sesión.
 - Mover un archivo sin actualizar sus referencias rompe la página; buscar rutas viejas tras cualquier reestructuración.
 - No buscar comandos `npm`; no hay build ni tests automáticos. Para revisar en local: `python3 -m http.server 8000 --bind 127.0.0.1`.
+- Push HTTPS a GitHub requiere PAT: el usuario configuró `credential.helper=store`; la clave `~/.ssh/egir_key` no está autorizada en GitHub. No hay CLI `gh`; los PR se verifican con `curl` a `api.github.com/repos/associacioeltirador/tirador-prj/pulls`.
 
 ## Próximos pasos
 
-1. Commitear la reestructuración junto con `AGENTS.md` y `MEMORY.md`.
+1. Borrar `first-steps-IA-reestructuracion-proyecto` si ya no se quiere (está mergeada).
 2. No repetir la prueba de login real salvo cambio en el backend o en `BACKEND_URL`.
