@@ -4,7 +4,7 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 
 ## Estado actual (2026-11-28)
 
-- Rama de trabajo: `first-steps-IA-reestructuracion-proyecto` (creada desde `main`); aquí se commitea toda la reestructuración.
+- Rama de trabajo: `first-steps-IA-reestructuracion-proyecto` (creada desde `main`); aquí se commitea toda la reestructuración. Pusheada a `origin` con upstream configurado (commit `6541f97`).
 - Estructura por caso de uso: `index.html` en la raíz; `features/login/login.js`, `features/infoSoci/{infoSoci.html,infoSoci.js}`; `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/resources/images/logo.png`.
 - `index.html` es solo el acceso: se quitó `dashboardSection`. Tras un login correcto redirige a `features/infoSoci/infoSoci.html`.
 - `infoSoci` lee los datos del socio desde `sessionStorage` (`tirador_soci`) y vuelve al login si no hay token. `logout(redirectTo)` limpia la sesión y redirige.
