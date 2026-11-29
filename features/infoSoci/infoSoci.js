@@ -8,8 +8,8 @@ function loadMemberInfo() {
     }
 
     document.getElementById('subtitle').textContent = "Dades del Soci";
-    document.getElementById('valNom').textContent = session.soci.nom;
-    document.getElementById('valEmail').textContent = session.soci.email;
-    document.getElementById('valTelefon').textContent = session.soci.telefon;
-    document.getElementById('valEstat').textContent = session.soci.estat;
+    document.getElementById('valNom').textContent = session.soci.nom || '';
+    document.getElementById('valEmail').textContent = session.soci.email || '';
+    document.getElementById('valTelefon').textContent = session.soci.telefon || '';
+    document.getElementById('valEstat').textContent = session.soci.estat || '';
 }
