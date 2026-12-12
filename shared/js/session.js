@@ -18,11 +18,23 @@ function getSession() {
         return null;
     }
 
+    let soci = null;
+
+    try {
+        soci = JSON.parse(sessionStorage.getItem(SESSION_KEYS.soci) || 'null');
+    } catch (error) {
+        console.error("Sessió local corrupta:", error);
+    }
+
     return {
         token: token,
         email: sessionStorage.getItem(SESSION_KEYS.email),
-        soci: JSON.parse(sessionStorage.getItem(SESSION_KEYS.soci) || 'null')
+        soci: soci
     };
+}
+
+function updateSessionSoci(soci) {
+    sessionStorage.setItem(SESSION_KEYS.soci, JSON.stringify(soci));
 }
 
 function clearSession() {
@@ -31,7 +43,17 @@ function clearSession() {
     });
 }
 
-function logout(redirectTo) {
+async function logout(redirectTo) {
+    const session = getSession();
+
+    if (session && session.token) {
+        try {
+            await requestLogout(session.token);
+        } catch (error) {
+            console.error("No s'ha pogut revocar la sessió al servidor:", error);
+        }
+    }
+
     clearSession();
     window.location.href = redirectTo;
 }

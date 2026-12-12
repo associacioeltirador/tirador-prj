@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
     <title>Tirador - Dades del Soci</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../../shared/css/base.css">
     <link rel="stylesheet" href="../../shared/css/components.css">
 </head>
-<body class="flex items-center justify-center min-h-screen p-4" onload="loadMemberInfo()">
+<body class="flex items-center justify-center min-h-screen p-4">
 
     <!-- Targeta central blanca -->
     <div class="w-full max-w-md p-8 bg-white rounded-2xl shadow-2xl text-slate-800">
@@ -35,7 +37,7 @@
             </div>
         </div>
 
-        <button onclick="logout('../../index.html')"
+        <button type="button" id="logoutBtn"
             class="w-full mt-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition duration-200 text-sm cursor-pointer border border-slate-300">
             Tancar Sessió
         </button>
@@ -47,6 +49,7 @@
     </div>
 
     <!-- Scripts compartits i del cas d'ús -->
+    <script src="../../shared/js/backend.js"></script>
     <script src="../../shared/js/session.js"></script>
     <script src="infoSoci.js"></script>
 </body>

@@ -1,5 +1,22 @@
 // Validació i enviament del formulari d'accés
 
+const LOGIN_ERROR_MESSAGES = {
+    INVALID_CREDENTIALS: "Usuari o contrasenya incorrectes.",
+    ACCOUNT_BLOCKED: "Compte temporalment blocat per seguretat. Torna-ho a provar d'aquí a 15 minuts.",
+    ACCOUNT_INACTIVE: "El teu compte no està actiu. Contacta amb l'associació.",
+    INVALID_REQUEST: "Sol·licitud invàlida.",
+    UNKNOWN_ACTION: "Acció no reconeguda.",
+    SERVER_ERROR: "Error intern del servidor. Torna-ho a provar més tard."
+};
+
+function getLoginErrorMessage(data) {
+    if (!data) {
+        return "No s'ha pogut iniciar sessió.";
+    }
+
+    return data.message || LOGIN_ERROR_MESSAGES[data.code] || "No s'ha pogut iniciar sessió.";
+}
+
 function validarEmailInput() {
     const userInput = document.getElementById('username');
     const emailError = document.getElementById('emailError');
@@ -27,7 +44,9 @@ function validarEmailInput() {
 }
 
 async function handleLogin(event) {
-    event.preventDefault();
+    if (event) {
+        event.preventDefault();
+    }
 
     if (!validarEmailInput()) {
         document.getElementById('username').focus();
@@ -53,7 +72,7 @@ async function handleLogin(event) {
             saveSession(data);
             window.location.href = "features/infoSoci/infoSoci.html";
         } else {
-            errorDiv.textContent = data.message;
+            errorDiv.textContent = getLoginErrorMessage(data);
             errorDiv.classList.remove('hidden');
         }
 
@@ -65,3 +84,18 @@ async function handleLogin(event) {
         errorDiv.classList.remove('hidden');
     }
 }
+
+function initLoginForm() {
+    const form = document.getElementById('loginForm');
+    const username = document.getElementById('username');
+
+    if (form) {
+        form.addEventListener('submit', handleLogin);
+    }
+
+    if (username) {
+        username.addEventListener('input', validarEmailInput);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initLoginForm);

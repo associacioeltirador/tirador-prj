@@ -2,24 +2,28 @@
 
 Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualízalo al terminar. Máximo 50 líneas: conserva solo lo que no se deduce del código.
 
-## Estado actual (2026-11-28)
+## Estado actual (2026-12-12)
 
 - Rama de trabajo: `first-steps-IA-reestructuracion-proyecto` (creada desde `main`); aquí se commitea toda la reestructuración. Pusheada a `origin` con upstream configurado (commit `6541f97`).
 - Estructura por caso de uso: `index.html` en la raíz; `features/login/login.js`, `features/infoSoci/{infoSoci.html,infoSoci.js}`; `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/resources/images/logo.png`.
 - `index.html` es solo el acceso: se quitó `dashboardSection`. Tras un login correcto redirige a `features/infoSoci/infoSoci.html`.
-- `infoSoci` lee los datos del socio desde `sessionStorage` (`tirador_soci`) y vuelve al login si no hay token. `logout(redirectTo)` limpia la sesión y redirige.
+- `infoSoci` valida el token contra la acción `session`, actualiza `tirador_soci` con la respuesta del servidor y vuelve al login si la sesión no es válida. `logout(redirectTo)` revoca la sesión en servidor, limpia `sessionStorage` y redirige.
 - `AGENTS.md` y `MEMORY.md` sin commitear; documentación en español, comentarios de código en catalán.
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
 - Verificado en local con `python3 -m http.server 8000`: `/`, `infoSoci` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
+- Conexión directa con Apps Script vía `shared/appsscript/{authorize,sync}.mjs`: `pull`, `push`, `deploy` y `run` funcionan (incluye argumentos). `.env`, `shared/appsscript/files/` y los backups están ignorados por Git.
+- Cuenta de prueba `nose@nose.es` creada/actualizada con `testCreateTestMember`; la contraseña solo vive en `test.gs`, que no se versiona. No poner credenciales en documentos del repo público.
 
 ## Decisiones y por qué
 
 - Feature-first: cada pantalla agrupa su HTML/CSS/JS; `shared/` evita duplicar `BACKEND_URL`, sesión y estilos de marca. No crear archivos vacíos por simetría (hoy no hay `login.css`).
 - `index.html` se queda en la raíz como entrypoint; rutas relativas al HTML (`shared/...`, `../shared/...`, `../../shared/...`). Las rutas `/...` rompen con `file://`.
 - `infoSoci` sustituye al panel del index para no duplicar los datos del socio.
-- Nueva clave `tirador_soci` (JSON): el backend sigue devolviendo los datos en la respuesta de login, sin cambiar el protocolo ni reenviar el token.
+- Sesión de servidor en `CacheService` con TTL de 2 horas y renovación al validar; el token se guarda en `sessionStorage` y se envía en el cuerpo para `session`/`logout`.
+- Errores del backend con `code` estable (`INVALID_CREDENTIALS`, `ACCOUNT_BLOCKED`, `ACCOUNT_INACTIVE`, `INVALID_REQUEST`, `UNKNOWN_ACTION`, `SESSION_INVALID`, `SERVER_ERROR`); `login.js` muestra `message` y usa `code` como fallback.
 - Identificadores nuevos en inglés; comentarios en catalán; documentos en español. Claves del backend e IDs del DOM se conservan (contrato externo).
-- `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales por los handlers inline del HTML.
+- `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales (scripts clásicos), pero los listeners se registran en `DOMContentLoaded` con `addEventListener`; no hay handlers inline.
+- Ambos HTML llevan CSP por `<meta>` (Tailwind CDN, estilos inline, backend Apps Script) y `referrer: no-referrer`. Se sirve en local con `python3 -m http.server`; con `file://` la CSP no se comporta igual.
 
 ## Aprendizajes y errores a evitar
 
@@ -31,4 +35,5 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 ## Próximos pasos
 
 1. Commitear la reestructuración junto con `AGENTS.md` y `MEMORY.md`.
-2. No repetir la prueba de login real salvo cambio en el backend o en `BACKEND_URL`.
+2. Flujo login → `session` → `infoSoci` → `logout` validado con una cuenta real vía API (no solo simulado); pendiente la comprobación visual en navegador.
+3. Pendiente: invalidación inmediata de sesiones al cambiar `estat`/contraseña y centralizar el `spreadsheetId`.
