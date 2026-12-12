@@ -1,0 +1,11 @@
+# Credencials locals d'Apps Script
+shared/appsscript/.env
+shared/appsscript/.*.swp
+shared/appsscript/.*.swo
+
+# Còpia local del codi d'Apps Script: no publicar sense revisar
+shared/appsscript/files/
+
+# Credencials de clasp
+.clasprc.json
+.clasp.json
