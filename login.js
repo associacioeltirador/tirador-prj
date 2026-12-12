@@ -70,7 +70,7 @@ async function handleLogin(event) {
 
         if (data.success) {
             saveSession(data);
-            window.location.href = "features/infoSoci/infoSoci.html";
+            window.location.href = "soci/";
         } else {
             errorDiv.textContent = getLoginErrorMessage(data);
             errorDiv.classList.remove('hidden');

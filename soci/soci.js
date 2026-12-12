@@ -4,7 +4,7 @@ async function loadMemberInfo() {
     const session = getSession();
 
     if (!session || !session.token) {
-        window.location.href = "../../index.html";
+        window.location.href = "../";
         return;
     }
 
@@ -13,7 +13,7 @@ async function loadMemberInfo() {
 
         if (!data.success || !data.soci) {
             clearSession();
-            window.location.href = "../../index.html";
+            window.location.href = "../";
             return;
         }
 
@@ -26,7 +26,7 @@ async function loadMemberInfo() {
     } catch (error) {
         console.error("Error validant la sessió:", error);
         clearSession();
-        window.location.href = "../../index.html";
+        window.location.href = "../";
     }
 }
 
@@ -35,7 +35,7 @@ function initMemberInfo() {
 
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {
-            logout("../../index.html");
+            logout("../");
         });
     }
 
