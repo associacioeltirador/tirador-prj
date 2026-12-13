@@ -6,7 +6,7 @@
 - En GitHub Pages el árbol de ficheros es la URL: no crear carpetas tipo `features/`, `src/` o `pages/`, y no crear archivos vacíos por simetría.
 - No hay manifiesto de paquete, build, tests, lint, CI ni framework: no busques `npm`/`pnpm`. Node.js sí está disponible para `node --check` sobre los JS. Verificación manual: servir con `python3 -m http.server 8000 --bind 127.0.0.1` y abrir `http://127.0.0.1:8000/`; con `file://` la CSP y las peticiones al backend no funcionan igual. Para ver `/soci/` hay que acceder antes. Tailwind viene de CDN, necesita red.
 - Las rutas son relativas al HTML que las contiene (no usar rutas `/...`): `shared/...` desde la raíz y `../shared/...` desde `soci/`. Al mover un archivo, actualiza sus referencias; tras una reestructuración, busca rutas viejas.
-- El backend vive en el proyecto de Apps Script (fuente de verdad y control de versiones). `shared/appsscript/sync.mjs` sincroniza una copia local en `shared/appsscript/files/`, que está ignorada por Git y no se versiona. El repo es público: los valores sensibles (`spreadsheetId`, credenciales de prueba) van en **Script Properties**; `shared/appsscript/.env` (credenciales OAuth) también está ignorado y no debe commitearse nunca.
+- El backend vive en el proyecto de Apps Script (fuente de verdad y control de versiones). `shared/appsscript/` (`sync.mjs`, `authorize.mjs`, `README`, `.env` y la copia local `files/`) es herramienta de desarrollo local e **ignorada por Git**: no forma parte del repo público. Si se recrea, los valores sensibles (`spreadsheetId`, credenciales de prueba) van en **Script Properties** del proyecto y las credenciales OAuth en `shared/appsscript/.env`.
 
 ## Idiomas
 

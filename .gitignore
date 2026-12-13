@@ -1,10 +1,5 @@
-# Credencials locals d'Apps Script
-shared/appsscript/.env
-shared/appsscript/.*.swp
-shared/appsscript/.*.swo
-
-# Còpia local del codi d'Apps Script: la font de veritat és el projecte d'Apps Script
-shared/appsscript/files/
+# Eines i credencials locals d'Apps Script: no es versionen
+shared/appsscript/
 
 # Credencials de clasp
 .clasprc.json
