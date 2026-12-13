@@ -4,39 +4,49 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 
 ## Estado actual (2026-12-13)
 
-- `first-steps-IA-reestructuracion-proyecto` mergeada en `main`. La rama se reescribió (push forzado) para eliminar el commit que introdujo los secrets (`f0f95d2`); el historial ya no los contiene.
-- Estructura por casos de uso donde la carpeta es la ruta: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, socio); `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/images/logo.png`.
-- `index.html` es solo el acceso; tras un login correcto redirige a `soci/` (`/soci/`).
-- La página del socio valida el token con la acción `session`, actualiza `tirador_soci` con la respuesta del servidor y vuelve al acceso (`../`) si la sesión no es válida. `logout(redirectTo)` revoca la sesión en servidor, limpia `sessionStorage` y redirige.
-- El backend vive en el proyecto de Apps Script (fuente de verdad, con su propio historial de versiones). Las herramientas (`sync.mjs`, `authorize.mjs`) y la copia del backend están en el repo **privado** `associacioeltirador/tirador-tools`; no se versionan en el repo público. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`), ya fijadas en el proyecto.
-- Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
-- Verificado en local con `python3 -m http.server 8000`: `/`, `/soci/` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
+### Repos y cuentas
+
+- `associacioeltirador/tirador-prj` (público): web en GitHub Pages. `main` limpio y sincronizado.
+- `associacioeltirador/tirador-tools` (privado): `sync.mjs`, `authorize.mjs`, `.env` y copia de los `.gs`. El backend real vive en Apps Script (Script Properties `SPREADSHEET_ID`, `TEST_*`).
+- `egiregira/quarkus_asso` (privado, rama `develop`): backend nuevo Quarkus 3.19.3 + Java 21 + MariaDB.
+
+### Web
+
+- Estructura por rutas: `index.html` + `login.js` (`/`), `soci/index.html` + `soci/soci.js` (`/soci/`), `shared/{css,js,images}`.
+- `soci/soci.js` pinta los datos de `sessionStorage` al instante y valida el token con `session` en segundo plano; si falla, limpia y vuelve a `../`.
+- Los `<script>` propios llevan `?v=YYYYMMDDHHmm`; al tocar un JS hay que actualizar el `?v=` en ambos HTML (Pages cachea 10 min).
+
+### Migración a Quarkus (Fase 0 hecha)
+
+- `PLAN_ORACLE_CLOUD.md` y `AGENTS.md` en `quarkus_asso`: plan de Oracle Always Free (fases, backups, riesgos) y convenciones del repo.
+- Cambios: secretos de MariaDB a `.env` (ignorado), perfil `%prod` por variables, CORS para Pages, SmallRye Health y Liquibase (`db/changeLog-master-assos.xml`). Verificado `/q/health` y creación de `partner` contra una BD temporal.
+- Commit `0b061d8` en `develop` **sin push**: la clave SSH no está registrada en la cuenta `egiregira`. `~/.ssh/config` ya apunta a `egir_key`.
 
 ## Decisiones y por qué
 
-- La carpeta de primer nivel es la ruta pública (`/`, `/soci/`): en GitHub Pages el árbol es la URL, así que no hay `features/` ni nombres de arquitectura; cada ruta lleva su `index.html` y su JS al lado.
-- `index.html` se queda en la raíz como entrypoint; rutas relativas al HTML (`shared/...`, `../shared/...`). Las rutas `/...` rompen con `file://`.
-- La página del socio sustituye al panel del index para no duplicar los datos del socio.
-- Sesión de servidor en `CacheService` con TTL de 2 horas y renovación al validar; el token se guarda en `sessionStorage` y se envía en el cuerpo para `session`/`logout`.
-- Endurecimiento del front: `requestBackend` aborta a los 20 s, `saveSession` rechaza respuestas incompletas, `getSession` tolera JSON corrupto, `logout` valida el destino con `isSafeRedirect()`.
-- Errores del backend con `code` estable (`INVALID_CREDENTIALS`, `ACCOUNT_BLOCKED`, `ACCOUNT_INACTIVE`, `INVALID_REQUEST`, `UNKNOWN_ACTION`, `SESSION_INVALID`, `SERVER_ERROR`); `login.js` muestra `message` y usa `code` como fallback.
-- Repo público: en los `.gs` no va ningún ID ni credencial (solo `***`); los valores reales viven en Script Properties. `.env` (OAuth) nunca se commitea.
-- Rendimiento: se acepta la latencia de Apps Script + hoja (~2 s por login, ~1 s por petición). Si aparece un hosting gratuito o de muy bajo coste para Quarkus + MariaDB, se valorará migrar el backend manteniendo el contrato JSON del frontend.
-- Identificadores nuevos en inglés; comentarios en catalán; documentos en español. Claves del backend e IDs del DOM se conservan (contrato externo).
-- `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales (scripts clásicos), pero los listeners se registran en `DOMContentLoaded` con `addEventListener`; no hay handlers inline.
-- Ambos HTML llevan CSP por `<meta>` (Tailwind CDN, estilos inline, backend Apps Script) y `referrer: no-referrer`. Se sirve en local con `python3 -m http.server`; con `file://` la CSP no se comporta igual.
+- La carpeta de primer nivel es la ruta pública (`/`, `/soci/`): en Pages el árbol es la URL; sin `features/` ni nombres de arquitectura.
+- Sesión de servidor en `CacheService` (2 h); token en `sessionStorage`, enviado en el cuerpo para `session`/`logout`. Errores con `code` estable.
+- El repo público solo lleva la web y sus documentos; herramientas, configuración y `.env` viven en repos privados.
+- Rendimiento aceptado: Apps Script + hoja ~2 s por login. La migración a Quarkus se hará cuando haya hosting gratuito o de bajo coste (Oracle Always Free).
+- Cache-busting manual con `?v=`: no hay build que lo actualice.
+- Quarkus: Liquibase solo en `%prod`; en dev Hibernate `update` y en test `drop-and-create`.
+- No exponer `/PartnerCard/{dni}` sin autenticación; contraseñas nuevas con BCrypt/Argon2.
+- Comentarios: web en catalán, Quarkus en español; identificadores en inglés.
 
 ## Aprendizajes y errores a evitar
 
-- Un rebase interactivo con `GIT_SEQUENCE_EDITOR="sed s/^pick /drop /"` elimina *todos* los commits: hay que filtrar por línea, no sustituir todo.
-- `git mv` deja el rename en el índice pero no el contenido editado: revisar `git show :ruta` antes de commitear.
-- Anunciar una edición no es hacerla: revisar `git status`/`git diff` antes de cerrar una sesión.
-- Mover un archivo sin actualizar sus referencias rompe la página; buscar rutas viejas tras cualquier reestructuración.
+- Un rebase con `GIT_SEQUENCE_EDITOR="sed s/^pick /drop /"` borra todos los commits: filtrar por línea.
+- `git mv` no guarda el contenido editado: revisar `git show :ruta` antes de commitear.
+- Anunciar una edición no es hacerla: revisar `git status`/`git diff` antes de cerrar.
 - `node --check` no acepta `.gs`: usar `node --check --input-type=commonjs - < fichero.gs`.
-- No buscar comandos `npm`; no hay build ni tests automáticos. Para revisar en local: `python3 -m http.server 8000 --bind 127.0.0.1`.
+- Las credenciales HTTPS guardadas son de la cuenta de la asociación; `egiregira` necesita su propia clave SSH.
+- Tras desplegar en Pages, el navegador puede servir JS antiguo hasta 10 min: recarga forzada.
 
 ## Próximos pasos
 
-1. Pendiente: pedir a GitHub Support que purgue el commit `f0f95d2` (el force-push no lo elimina; las credenciales filtradas ya están revocadas y el secret viejo es inválido).
-2. Pendiente: invalidación inmediata de sesiones al cambiar `estat`/contraseña y centralizar el `spreadsheetId`.
-3. Mejora opcional: hash de contraseñas con PBKDF2 iterado.
+1. Añadir `egir_key.pub` a la cuenta `egiregira` y hacer `git push origin develop` (commit `0b061d8`).
+2. Rotar la contraseña de MariaDB y quitarla de `Docu_tecnica.docx`; opcional limpiar el historial (`166dbce`).
+3. Fase 1 Oracle: VCN, VM Ampere, Docker, Caddy con TLS y `/q/health` desplegado.
+4. Autenticación en Quarkus antes de publicar datos personales; luego migrar datos y cambiar `BACKEND_URL`.
+5. Pedir a GitHub Support que purgue el commit `f0f95d2`; ya no es explotable pero sigue accesible.
+6. Añadir `develop` al CI de `quarkus_asso` (hoy solo corre en `main`).
