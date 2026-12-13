@@ -21,6 +21,7 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 - Endurecimiento del front: `requestBackend` aborta a los 20 s, `saveSession` rechaza respuestas incompletas, `getSession` tolera JSON corrupto, `logout` valida el destino con `isSafeRedirect()`.
 - Errores del backend con `code` estable (`INVALID_CREDENTIALS`, `ACCOUNT_BLOCKED`, `ACCOUNT_INACTIVE`, `INVALID_REQUEST`, `UNKNOWN_ACTION`, `SESSION_INVALID`, `SERVER_ERROR`); `login.js` muestra `message` y usa `code` como fallback.
 - Repo público: en los `.gs` no va ningún ID ni credencial (solo `***`); los valores reales viven en Script Properties. `.env` (OAuth) nunca se commitea.
+- Rendimiento: se acepta la latencia de Apps Script + hoja (~2 s por login, ~1 s por petición). Si aparece un hosting gratuito o de muy bajo coste para Quarkus + MariaDB, se valorará migrar el backend manteniendo el contrato JSON del frontend.
 - Identificadores nuevos en inglés; comentarios en catalán; documentos en español. Claves del backend e IDs del DOM se conservan (contrato externo).
 - `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales (scripts clásicos), pero los listeners se registran en `DOMContentLoaded` con `addEventListener`; no hay handlers inline.
 - Ambos HTML llevan CSP por `<meta>` (Tailwind CDN, estilos inline, backend Apps Script) y `referrer: no-referrer`. Se sirve en local con `python3 -m http.server`; con `file://` la CSP no se comporta igual.
