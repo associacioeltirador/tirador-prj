@@ -157,7 +157,8 @@ function readLocalFiles() {
         throw new Error("No existeix shared/appsscript/files. Executa primer: node sync.mjs pull");
     }
 
-    return readdirSync(FILES_DIR).map((entry) => {
+    // Els fitxers ocults (.env, backups) són locals i no es pugen a Apps Script
+    return readdirSync(FILES_DIR).filter((entry) => !entry.startsWith(".")).map((entry) => {
         const extension = path.extname(entry).toLowerCase();
         const type = TYPE_BY_EXTENSION[extension];
 
