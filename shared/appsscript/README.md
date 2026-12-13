@@ -25,7 +25,8 @@ Esta carpeta permite leer y escribir los `.gs` del proyecto de Apps Script desde
 Este repositorio es público, así que:
 
 - `.env` nunca se sube: está en `.gitignore` y contiene las credenciales OAuth.
-- `shared/appsscript/files/` sí se versiona, **sin secretos**: los IDs y contraseñas se sustituyen por `***` en el código y los valores reales viven en **Script Properties** del proyecto de Apps Script.
+- `shared/appsscript/files/` **no se versiona**: es la copia local que baja y sube `sync.mjs`. La fuente de verdad es el proyecto de Apps Script.
+- Aun así, el código no debe contener secretos: los IDs y contraseñas se leen de **Script Properties** del proyecto de Apps Script.
 - Los scripts `authorize.mjs` y `sync.mjs` no contienen credenciales.
 - El `AKfycb...` de `BACKEND_URL` sí es público: es la URL de la Web App, no un secreto. Cualquiera que la tenga puede llamarla, así que la validación debe estar siempre en el servidor.
 
@@ -69,7 +70,7 @@ node shared/appsscript/sync.mjs run testMemberLookup 'correu@example.com'
 
 `run` usa `API_DEPLOYMENT_ID` si está definido; si no, usa `DEPLOYMENT_ID`. El deployment debe tener un entry point `EXECUTION_API`, que se activa con `executionApi` en `appsscript.json`. Los argumentos extra se envían como `parameters` y llegan a la función como `string`.
 
-> `files/` se versiona sin secretos. No copies credenciales reales a `README.md`, `AGENTS.md`, `MEMORY.md` ni a ningún fichero versionado: el repositorio es público. Usa Script Properties para los valores sensibles.
+> `files/` es una copia local ignorada por Git; no la commitees. No copies credenciales reales a `README.md`, `AGENTS.md`, `MEMORY.md` ni a ningún fichero versionado: el repositorio es público. Usa Script Properties para los valores sensibles.
 
 `push` reemplaza **todo** el contenido del proyecto, así que siempre hay que haber hecho `pull` antes y conservar todos los ficheros, incluido `appsscript.json`.
 

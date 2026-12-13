@@ -8,7 +8,7 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 - Estructura por casos de uso donde la carpeta es la ruta: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, socio); `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/images/logo.png`.
 - `index.html` es solo el acceso; tras un login correcto redirige a `soci/` (`/soci/`).
 - La página del socio valida el token con la acción `session`, actualiza `tirador_soci` con la respuesta del servidor y vuelve al acceso (`../`) si la sesión no es válida. `logout(redirectTo)` revoca la sesión en servidor, limpia `sessionStorage` y redirige.
-- Backend Apps Script versionado en `shared/appsscript/files/`; `pull`, `push`, `deploy` y `run` funcionan con `shared/appsscript/sync.mjs`. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`), ya fijadas en el proyecto; `.env` vive en `shared/appsscript/.env` (ignorado) y `sync.mjs` ignora ficheros ocultos al hacer `push`.
+- El backend vive en el proyecto de Apps Script (fuente de verdad, con su propio historial de versiones). `shared/appsscript/sync.mjs` sincroniza una copia local en `shared/appsscript/files/`, ignorada por Git. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`), ya fijadas en el proyecto; `.env` vive en `shared/appsscript/.env` (ignorado).
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
 - Verificado en local con `python3 -m http.server 8000`: `/`, `/soci/` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
 
