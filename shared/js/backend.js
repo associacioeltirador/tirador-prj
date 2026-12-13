@@ -5,8 +5,7 @@ const BACKEND_URL = "https://script.google.com/macros/s/AKfycbzwQKkdc9IxveNSbDg1
 // Temps màxim d'espera perquè el botó no quedi bloquejat si el backend no respon
 const BACKEND_TIMEOUT_MS = 20000;
 
-async function requestLogin(user, password) {
-    const payload = JSON.stringify({action: "login", usuari: user, password: password});
+async function requestBackend(payload) {
     const controller = new AbortController();
     const timeoutId = setTimeout(function () {
         controller.abort();
@@ -20,7 +19,7 @@ async function requestLogin(user, password) {
             headers: {
                 "Content-Type": "text/plain;charset=utf-8"
             },
-            body: payload,
+            body: JSON.stringify(payload),
             signal: controller.signal
         });
 
@@ -32,4 +31,16 @@ async function requestLogin(user, password) {
     } finally {
         clearTimeout(timeoutId);
     }
+}
+
+function requestLogin(user, password) {
+    return requestBackend({action: "login", usuari: user, password: password});
+}
+
+function requestSession(token) {
+    return requestBackend({action: "session", token: token});
+}
+
+function requestLogout(token) {
+    return requestBackend({action: "logout", token: token});
 }

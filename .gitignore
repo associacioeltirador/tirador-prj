@@ -1,0 +1,9 @@
+# Credencials locals d'Apps Script
+shared/appsscript/.env
+shared/appsscript/files/.env
+shared/appsscript/.*.swp
+shared/appsscript/.*.swo
+
+# Credencials de clasp
+.clasprc.json
+.clasp.json

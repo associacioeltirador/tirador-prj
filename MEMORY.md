@@ -2,36 +2,40 @@
 
 Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualízalo al terminar. Máximo 50 líneas: conserva solo lo que no se deduce del código.
 
-## Estado actual (2026-11-29)
+## Estado actual (2026-12-13)
 
-- Sesión cerrada: reestructuración commiteada en `first-steps-IA-reestructuracion-proyecto` (`6541f97`, `4e0e3d2`), pusheada y mergeada en `main` mediante PR #1 (merge commit `faccb2d`). `main` local y `origin/main` están sincronizados; la rama mergeada aún existe y se puede borrar.
-- Estructura por caso de uso: `index.html` en la raíz; `features/login/login.js`, `features/infoSoci/{infoSoci.html,infoSoci.js}`; `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/resources/images/logo.png`.
-- `index.html` es solo el acceso: se quitó `dashboardSection`. Tras un login correcto redirige a `features/infoSoci/infoSoci.html`.
-- `infoSoci` lee los datos del socio desde `sessionStorage` (`tirador_soci`) y vuelve al login si no hay token. `logout(redirectTo)` limpia la sesión y redirige.
-- `AGENTS.md` y `MEMORY.md` ya commiteados y publicados; documentación en español, comentarios de código en catalán.
+- `first-steps-IA-reestructuracion-proyecto` mergeada en `main`. La rama se reescribió (push forzado) para eliminar el commit que introdujo los secrets (`f0f95d2`); el historial ya no los contiene.
+- Estructura por casos de uso donde la carpeta es la ruta: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, socio); `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/images/logo.png`.
+- `index.html` es solo el acceso; tras un login correcto redirige a `soci/` (`/soci/`).
+- La página del socio valida el token con la acción `session`, actualiza `tirador_soci` con la respuesta del servidor y vuelve al acceso (`../`) si la sesión no es válida. `logout(redirectTo)` revoca la sesión en servidor, limpia `sessionStorage` y redirige.
+- Backend Apps Script versionado en `shared/appsscript/files/`; `pull`, `push`, `deploy` y `run` funcionan con `shared/appsscript/sync.mjs`. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`) y `shared/appsscript/files/.env` está ignorado.
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
-- Verificado en local con `python3 -m http.server 8000`: `/`, `infoSoci` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
-- Endurecimiento front sin tocar el contrato de Apps Script: `saveSession` rechaza respuestas incompletas, `getSession` tolera JSON corrupto y limpia la sesión, `requestLogin` aborta a los 20 s, `logout` valida el destino con `isSafeRedirect()` y `infoSoci` pinta `|| ''`. **Pendiente:** el token sigue sin verificarse en el backend, así que la sesión se puede falsificar desde `sessionStorage`.
-- Hay trabajo sin commitear del usuario en `shared/appsscript/` (y `.gitignore`): no incluirlo en los commits de esta tarea.
+- Verificado en local con `python3 -m http.server 8000`: `/`, `/soci/` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
 
 ## Decisiones y por qué
 
-- Feature-first: cada pantalla agrupa su HTML/CSS/JS; `shared/` evita duplicar `BACKEND_URL`, sesión y estilos de marca. No crear archivos vacíos por simetría (hoy no hay `login.css`).
-- `index.html` se queda en la raíz como entrypoint; rutas relativas al HTML (`shared/...`, `../shared/...`, `../../shared/...`). Las rutas `/...` rompen con `file://`.
-- `infoSoci` sustituye al panel del index para no duplicar los datos del socio.
-- Nueva clave `tirador_soci` (JSON): el backend sigue devolviendo los datos en la respuesta de login, sin cambiar el protocolo ni reenviar el token.
+- La carpeta de primer nivel es la ruta pública (`/`, `/soci/`): en GitHub Pages el árbol es la URL, así que no hay `features/` ni nombres de arquitectura; cada ruta lleva su `index.html` y su JS al lado.
+- `index.html` se queda en la raíz como entrypoint; rutas relativas al HTML (`shared/...`, `../shared/...`). Las rutas `/...` rompen con `file://`.
+- La página del socio sustituye al panel del index para no duplicar los datos del socio.
+- Sesión de servidor en `CacheService` con TTL de 2 horas y renovación al validar; el token se guarda en `sessionStorage` y se envía en el cuerpo para `session`/`logout`.
+- Endurecimiento del front: `requestBackend` aborta a los 20 s, `saveSession` rechaza respuestas incompletas, `getSession` tolera JSON corrupto, `logout` valida el destino con `isSafeRedirect()`.
+- Errores del backend con `code` estable (`INVALID_CREDENTIALS`, `ACCOUNT_BLOCKED`, `ACCOUNT_INACTIVE`, `INVALID_REQUEST`, `UNKNOWN_ACTION`, `SESSION_INVALID`, `SERVER_ERROR`); `login.js` muestra `message` y usa `code` como fallback.
+- Repo público: en los `.gs` no va ningún ID ni credencial (solo `***`); los valores reales viven en Script Properties. `.env` (OAuth) nunca se commitea.
 - Identificadores nuevos en inglés; comentarios en catalán; documentos en español. Claves del backend e IDs del DOM se conservan (contrato externo).
-- `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales por los handlers inline del HTML.
+- `validarEmailInput()`, `handleLogin()` y `logout()` siguen globales (scripts clásicos), pero los listeners se registran en `DOMContentLoaded` con `addEventListener`; no hay handlers inline.
+- Ambos HTML llevan CSP por `<meta>` (Tailwind CDN, estilos inline, backend Apps Script) y `referrer: no-referrer`. Se sirve en local con `python3 -m http.server`; con `file://` la CSP no se comporta igual.
 
 ## Aprendizajes y errores a evitar
 
-- `opencode --continue` retoma la sesión más reciente; para la anterior, `opencode --session <id>`. `--session` abre la TUI: no lanzarla desde el shell del agente.
+- Un rebase interactivo con `GIT_SEQUENCE_EDITOR="sed s/^pick /drop /"` elimina *todos* los commits: hay que filtrar por línea, no sustituir todo.
+- `git mv` deja el rename en el índice pero no el contenido editado: revisar `git show :ruta` antes de commitear.
 - Anunciar una edición no es hacerla: revisar `git status`/`git diff` antes de cerrar una sesión.
 - Mover un archivo sin actualizar sus referencias rompe la página; buscar rutas viejas tras cualquier reestructuración.
+- `node --check` no acepta `.gs`: usar `node --check --input-type=commonjs - < fichero.gs`.
 - No buscar comandos `npm`; no hay build ni tests automáticos. Para revisar en local: `python3 -m http.server 8000 --bind 127.0.0.1`.
-- Push HTTPS a GitHub requiere PAT: el usuario configuró `credential.helper=store`; la clave `~/.ssh/egir_key` no está autorizada en GitHub. No hay CLI `gh`; los PR se verifican con `curl` a `api.github.com/repos/associacioeltirador/tirador-prj/pulls`.
 
 ## Próximos pasos
 
-1. Borrar `first-steps-IA-reestructuracion-proyecto` si ya no se quiere (está mergeada).
-2. No repetir la prueba de login real salvo cambio en el backend o en `BACKEND_URL`.
+1. Antes de `push`/`deploy` del backend: fijar `SPREADSHEET_ID` y `TEST_*` en Script Properties (`node shared/appsscript/sync.mjs run setScriptProperties '{"SPREADSHEET_ID":"..."}'`).
+2. Pendiente: invalidación inmediata de sesiones al cambiar `estat`/contraseña y centralizar el `spreadsheetId`.
+3. Mejora opcional: hash de contraseñas con PBKDF2 iterado.

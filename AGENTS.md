@@ -2,10 +2,11 @@
 
 ## Estructura
 
-- Aplicación por caso de uso: `index.html` en la raíz (acceso); `features/login/` y `features/infoSoci/` con su HTML/CSS/JS cuando lo necesiten; `shared/` para CSS, backend, sesión e imágenes. `AGENTS.md` y `MEMORY.md` son documentación, no código.
-- Hoy `features/login/` solo tiene `login.js`; `features/infoSoci/` tiene `infoSoci.html` e `infoSoci.js`. No crear archivos vacíos solo por simetría.
-- No hay manifiesto de paquete, build, tests, lint, CI ni framework: no busques `npm`/`pnpm`. Node.js sí está disponible para `node --check` sobre los JS. Verificación manual: abrir `index.html`; para ver `infoSoci` hay que acceder antes. Tailwind viene de CDN, necesita red.
-- Las rutas son relativas al HTML que las contiene: `shared/...` desde la raíz, `../shared/...` desde `features/login/`, `../../shared/...` desde `features/infoSoci/`. Al mover un archivo, actualiza sus referencias. Evita rutas `/...` desde la raíz: fallan con `file://`.
+- Estructura por casos de uso donde la carpeta es la ruta pública: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, información del socio); `shared/` para CSS, backend, sesión e imágenes. Cada ruta tiene su `index.html` (la raíz es el acceso; el resto, una carpeta por ruta), así la URL no expone nombres de arquitectura. `AGENTS.md` y `MEMORY.md` son documentación, no código.
+- En GitHub Pages el árbol de ficheros es la URL: no crear carpetas tipo `features/`, `src/` o `pages/`, y no crear archivos vacíos por simetría.
+- No hay manifiesto de paquete, build, tests, lint, CI ni framework: no busques `npm`/`pnpm`. Node.js sí está disponible para `node --check` sobre los JS. Verificación manual: servir con `python3 -m http.server 8000 --bind 127.0.0.1` y abrir `http://127.0.0.1:8000/`; con `file://` la CSP y las peticiones al backend no funcionan igual. Para ver `/soci/` hay que acceder antes. Tailwind viene de CDN, necesita red.
+- Las rutas son relativas al HTML que las contiene (no usar rutas `/...`): `shared/...` desde la raíz y `../shared/...` desde `soci/`. Al mover un archivo, actualiza sus referencias; tras una reestructuración, busca rutas viejas.
+- El backend Apps Script se versiona en `shared/appsscript/files/` (`Controller.gs`, `LoginModule.gs`, `PasswdUtils.gs`, `SessionModule.gs`, `test.gs`, `appsscript.json`) y se sincroniza con `shared/appsscript/sync.mjs`. El repo es público: `spreadsheetId` y credenciales de prueba van como `***` o como Script Properties; `shared/appsscript/.env` (credenciales OAuth) está ignorado por Git y no debe commitearse nunca.
 
 ## Idiomas
 
@@ -15,8 +16,20 @@
 
 ## Flujo de acceso
 
-- `index.html` carga primero `shared/js/backend.js` y `shared/js/session.js`, después `features/login/login.js`. Mantén las funciones globales mientras los handlers sigan inline (`onsubmit="handleLogin(event)"`, `oninput="validarEmailInput()"`); al pasar a módulos ES hay que cambiar el HTML.
-- El backend es una Web App de Apps Script externa; la URL y la petición viven solo en `shared/js/backend.js` (`BACKEND_URL`, `requestLogin()`). POST `JSON.stringify({action:"login",usuari,password})`, `Content-Type: text/plain;charset=utf-8`, `mode:"cors"`, `redirect:"follow"`. Respuesta esperada: `{success, token, soci:{nom,email,telefon,estat}, message?}`. Cambiar el protocolo requiere coordinación; el endpoint real hace falta para probar el acceso.
-- `saveSession()` guarda en `sessionStorage`: `tirador_session_token`, `tirador_user_email` y `tirador_soci` (JSON del socio). `handleLogin()` redirige a `features/infoSoci/infoSoci.html`; allí `loadMemberInfo()` lee la sesión y, si no hay token, vuelve a `index.html`. El token no se reenvía al backend. `logout(redirectTo)` limpia la sesión y redirige.
-- `infoSoci` sustituye al antiguo bloque `dashboardSection` de `index.html`: no hay dos vistas con los mismos datos.
-- IDs: en `index.html` (`username`, `password`, `emailError`, `errorMsg`, `submitBtn`) los usa `features/login/login.js`; `loginSection` y `subtitle` quedan solo en el HTML. En `features/infoSoci/infoSoci.html` (`subtitle`, `valNom`, `valEmail`, `valTelefon`, `valEstat`) los usa `features/infoSoci/infoSoci.js`. Renombrar un ID usado obliga a cambiar el HTML y su JS.
+- `index.html` carga primero `shared/js/backend.js` y `shared/js/session.js`, después `login.js` (al final del `body`); `soci/index.html` hace lo mismo con `soci/soci.js`. No hay handlers inline (`onsubmit`, `oninput`, `onclick`): `initLoginForm()` e `initMemberInfo()` se ejecutan en `DOMContentLoaded` y registran los listeners con `addEventListener`. Mantén las funciones globales mientras los scripts sigan siendo clásicos; al pasar a módulos ES hay que cambiar el HTML.
+- El backend es una Web App de Apps Script externa; la URL y la petición viven solo en `shared/js/backend.js` (`BACKEND_URL`, `requestBackend()`, `requestLogin()`, `requestSession()`, `requestLogout()`). POST `JSON.stringify({action,...})`, `Content-Type: text/plain;charset=utf-8`, `mode:"cors"`, `redirect:"follow"`. Acciones: `login` (`usuari`, `password`), `session` (`token`) y `logout` (`token`). Respuesta correcta de login: `{success:true, token, soci:{nom,email,telefon,estat}}`; `session` devuelve `{success:true, soci}`. Error: `{success:false, code, message}`, con `code` estable (`INVALID_REQUEST`, `UNKNOWN_ACTION`, `INVALID_CREDENTIALS`, `ACCOUNT_BLOCKED`, `ACCOUNT_INACTIVE`, `SESSION_INVALID`, `SERVER_ERROR`). `login.js` muestra `message` y usa `code` como fallback. Cambiar el protocolo requiere coordinación; el endpoint real hace falta para probar el acceso.
+- `saveSession()` guarda en `sessionStorage`: `tirador_session_token`, `tirador_user_email` y `tirador_soci` (JSON del socio). `handleLogin()` redirige a `soci/` (`/soci/`); allí `loadMemberInfo()` valida el token con la acción `session`, actualiza `tirador_soci` con los datos del servidor y, si no es válido, limpia la sesión y vuelve al acceso (`../`). La sesión vive en `CacheService` 2 horas con renovación al validar. El token sí se envía al backend para `session` y `logout`, nunca en la URL. `logout(redirectTo)` revoca la sesión en servidor, limpia la sesión local y redirige.
+- La página del socio (`/soci/`) sustituye al antiguo bloque `dashboardSection` de `index.html`: no hay dos vistas con los mismos datos.
+- IDs: en `index.html` (`loginForm`, `username`, `password`, `emailError`, `errorMsg`, `submitBtn`) los usa `login.js`; `loginSection` y `subtitle` quedan solo en el HTML. En `soci/index.html` (`subtitle`, `valNom`, `valEmail`, `valTelefon`, `valEstat`, `logoutBtn`) los usa `soci/soci.js`. Renombrar un ID usado obliga a cambiar el HTML y su JS.
+
+## Seguridad del frontend
+
+- Ambos HTML incluyen una `Content-Security-Policy` en un `<meta>` antes de cargar Tailwind: solo scripts propios y `cdn.tailwindcss.com`, estilos inline (Tailwind los inyecta), imágenes propias/`data:`, y `connect-src` limitado a `script.google.com` y `script.googleusercontent.com`. No añadas scripts, CDNs ni orígenes al CSP sin necesidad.
+- No uses `innerHTML`, `insertAdjacentHTML`, `eval` ni handlers inline: rompen la CSP o abren la puerta a XSS. Usa `textContent` y `addEventListener`.
+- La CSP se aplica por `<meta>` porque GitHub Pages no permite cabeceras personalizadas. `frame-ancestors` no funciona por `<meta>`.
+- `sessionStorage` sigue siendo legible por JavaScript del mismo origen; el token de sesión es *bearer* y dura 2 horas. La CSP y el uso de `textContent` son la mitigación real.
+
+## Git
+
+- El agente tiene prohibido ejecutar `git commit` por su cuenta. Cuando el trabajo esté listo, debe avisar y proponer un mensaje de commit; el usuario decide y ejecuta el commit.
+- Tampoco debe ejecutar `git push` sin que el usuario lo pida explícitamente.

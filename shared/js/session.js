@@ -25,6 +25,7 @@ function getSession() {
 
     // Un JSON corrupte no ha de trencar la pàgina: es descarta la sessió i es torna al login
     let soci = null;
+
     try {
         soci = JSON.parse(sessionStorage.getItem(SESSION_KEYS.soci) || 'null');
     } catch (error) {
@@ -42,6 +43,10 @@ function getSession() {
         email: sessionStorage.getItem(SESSION_KEYS.email),
         soci: soci
     };
+}
+
+function updateSessionSoci(soci) {
+    sessionStorage.setItem(SESSION_KEYS.soci, JSON.stringify(soci));
 }
 
 function clearSession() {
@@ -67,7 +72,17 @@ function isSafeRedirect(url) {
     return !/^(?:javascript|data|vbscript):/i.test(normalized);
 }
 
-function logout(redirectTo) {
+async function logout(redirectTo) {
+    const session = getSession();
+
+    if (session && session.token) {
+        try {
+            await requestLogout(session.token);
+        } catch (error) {
+            console.error("No s'ha pogut revocar la sessió al servidor:", error);
+        }
+    }
+
     clearSession();
 
     if (isSafeRedirect(redirectTo)) {
