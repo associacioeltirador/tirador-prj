@@ -8,7 +8,7 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 - Estructura por casos de uso donde la carpeta es la ruta: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, socio); `shared/css/{base,components}.css`, `shared/js/{backend,session}.js`, `shared/images/logo.png`.
 - `index.html` es solo el acceso; tras un login correcto redirige a `soci/` (`/soci/`).
 - La página del socio valida el token con la acción `session`, actualiza `tirador_soci` con la respuesta del servidor y vuelve al acceso (`../`) si la sesión no es válida. `logout(redirectTo)` revoca la sesión en servidor, limpia `sessionStorage` y redirige.
-- El backend vive en el proyecto de Apps Script (fuente de verdad, con su propio historial de versiones). `shared/appsscript/` (sync.mjs, authorize.mjs, README, `.env` y la copia local `files/`) es herramienta local ignorada por Git; no está en el repo público. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`), ya fijadas en el proyecto.
+- El backend vive en el proyecto de Apps Script (fuente de verdad, con su propio historial de versiones). Las herramientas (`sync.mjs`, `authorize.mjs`) y la copia del backend están en el repo **privado** `associacioeltirador/tirador-tools`; no se versionan en el repo público. Los secretos se leen de Script Properties (`SPREADSHEET_ID`, `TEST_*`), ya fijadas en el proyecto.
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
 - Verificado en local con `python3 -m http.server 8000`: `/`, `/soci/` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
 
