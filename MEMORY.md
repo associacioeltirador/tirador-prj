@@ -11,7 +11,7 @@ Propósito: continuidad entre sesiones de OpenCode. Léelo al empezar y actualí
 - `AGENTS.md` y `MEMORY.md` ya commiteados y publicados; documentación en español, comentarios de código en catalán.
 - Node.js v22 disponible en `/usr/bin/node`: `node --check` pasa en los cuatro JS. No hay npm ni build.
 - Verificado en local con `python3 -m http.server 8000`: `/`, `/soci/` y los assets dieron 200; servidor detenido. Login real probado por el usuario contra el backend desplegado: funciona OK.
-- Conexión directa con Apps Script vía `shared/appsscript/{authorize,sync}.mjs`: `pull`, `push`, `deploy` y `run` funcionan (incluye argumentos). `.env`, `shared/appsscript/files/` y los backups están ignorados por Git.
+- Conexión directa con Apps Script vía `shared/appsscript/{authorize,sync}.mjs`: `pull`, `push`, `deploy` y `run` funcionan (incluye argumentos). El código del backend se versiona en `shared/appsscript/files/` con los secretos sustituidos por `***`; `shared/appsscript/.env` (credenciales OAuth) sigue ignorado.
 - Cuenta de prueba `nose@nose.es` creada/actualizada con `testCreateTestMember`; la contraseña solo vive en `test.gs`, que no se versiona. No poner credenciales en documentos del repo público.
 
 ## Decisiones y por qué

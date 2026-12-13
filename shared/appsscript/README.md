@@ -24,12 +24,29 @@ Esta carpeta permite leer y escribir los `.gs` del proyecto de Apps Script desde
 
 Este repositorio es público, así que:
 
-- `.env` nunca se sube: está en `.gitignore`.
-- `shared/appsscript/files/` también está ignorado, porque el código de Apps Script puede contener IDs de hojas, nombres internos o secretos. Si quieres versionar ese código, usa un repositorio **privado** o revísalo antes de forzar su inclusión.
+- `.env` nunca se sube: está en `.gitignore` y contiene las credenciales OAuth.
+- `shared/appsscript/files/` sí se versiona, **sin secretos**: los IDs y contraseñas se sustituyen por `***` en el código y los valores reales viven en **Script Properties** del proyecto de Apps Script.
 - Los scripts `authorize.mjs` y `sync.mjs` no contienen credenciales.
 - El `AKfycb...` de `BACKEND_URL` sí es público: es la URL de la Web App, no un secreto. Cualquiera que la tenga puede llamarla, así que la validación debe estar siempre en el servidor.
 
-No hace falta un repositorio local en tu servidor para proteger las credenciales; basta con no subirlas. Si quieres separar el frontend público del backend privado, lo más limpio es un repositorio privado para `shared/appsscript/files/`.
+## Script Properties
+
+El código lee estos valores con `PropertiesService`; no van en el repositorio:
+
+| Clave | Uso |
+|---|---|
+| `SPREADSHEET_ID` | Hoja de cálculo de socios (obligatoria) |
+| `TEST_LOGIN_EMAIL` / `TEST_LOGIN_PASSWORD` | Cuenta para `testLoginWithScriptProperties` |
+| `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` | Cuenta para `testCreateTestMember` |
+| `TEST_HASH_PASSWORD` | Entrada de `testPasswordHash` |
+
+Se pueden fijar desde la UI (Project Settings → Script properties) o con:
+
+```bash
+node shared/appsscript/sync.mjs run setScriptProperties '{"SPREADSHEET_ID":"..."}'
+```
+
+Tras cambiar el código, el orden es `push` → (fijar properties si faltan) → `deploy`.
 
 ## Uso
 
@@ -52,7 +69,7 @@ node shared/appsscript/sync.mjs run testMemberLookup 'correu@example.com'
 
 `run` usa `API_DEPLOYMENT_ID` si está definido; si no, usa `DEPLOYMENT_ID`. El deployment debe tener un entry point `EXECUTION_API`, que se activa con `executionApi` en `appsscript.json`. Los argumentos extra se envían como `parameters` y llegan a la función como `string`.
 
-> `files/test.gs` no se versiona y es donde viven las funciones de prueba y la cuenta de test. No copies credenciales de prueba a `README.md`, `AGENTS.md`, `MEMORY.md` ni a ningún fichero versionado: el repositorio es público.
+> `files/` se versiona sin secretos. No copies credenciales reales a `README.md`, `AGENTS.md`, `MEMORY.md` ni a ningún fichero versionado: el repositorio es público. Usa Script Properties para los valores sensibles.
 
 `push` reemplaza **todo** el contenido del proyecto, así que siempre hay que haber hecho `pull` antes y conservar todos los ficheros, incluido `appsscript.json`.
 
