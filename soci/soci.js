@@ -1,11 +1,24 @@
 // Càrrega de les dades del soci des del servidor
 
+function renderMemberInfo(soci) {
+    document.getElementById('subtitle').textContent = "Dades del Soci";
+    document.getElementById('valNom').textContent = soci.nom || '';
+    document.getElementById('valEmail').textContent = soci.email || '';
+    document.getElementById('valTelefon').textContent = soci.telefon || '';
+    document.getElementById('valEstat').textContent = soci.estat || '';
+}
+
 async function loadMemberInfo() {
     const session = getSession();
 
     if (!session || !session.token) {
         window.location.href = "../";
         return;
+    }
+
+    // Les dades ja venen del login: es pinten de seguida i la validació va en segon pla
+    if (session.soci) {
+        renderMemberInfo(session.soci);
     }
 
     try {
@@ -18,11 +31,7 @@ async function loadMemberInfo() {
         }
 
         updateSessionSoci(data.soci);
-        document.getElementById('subtitle').textContent = "Dades del Soci";
-        document.getElementById('valNom').textContent = data.soci.nom;
-        document.getElementById('valEmail').textContent = data.soci.email;
-        document.getElementById('valTelefon').textContent = data.soci.telefon;
-        document.getElementById('valEstat').textContent = data.soci.estat;
+        renderMemberInfo(data.soci);
     } catch (error) {
         console.error("Error validant la sessió:", error);
         clearSession();
