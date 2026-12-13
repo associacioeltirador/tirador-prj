@@ -2,11 +2,11 @@
 
 ## Estructura
 
-- Estructura por casos de uso donde la carpeta es la ruta pública: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, información del socio); `shared/` para CSS, backend, sesión e imágenes. Cada ruta tiene su `index.html` (la raíz es el acceso; el resto, una carpeta por ruta), así la URL no expone nombres de arquitectura. `AGENTS.md` y `MEMORY.md` son documentación, no código.
+- Estructura por casos de uso donde la carpeta es la ruta pública: `index.html` + `login.js` en la raíz (`/`, acceso); `soci/index.html` + `soci/soci.js` (`/soci/`, información del socio); `shared/` para CSS, JavaScript de backend/sesión e imágenes. Cada ruta tiene su `index.html` (la raíz es el acceso; el resto, una carpeta por ruta), así la URL no expone nombres de arquitectura. `AGENTS.md` y `MEMORY.md` son documentación, no código.
 - En GitHub Pages el árbol de ficheros es la URL: no crear carpetas tipo `features/`, `src/` o `pages/`, y no crear archivos vacíos por simetría.
 - No hay manifiesto de paquete, build, tests, lint, CI ni framework: no busques `npm`/`pnpm`. Node.js sí está disponible para `node --check` sobre los JS. Verificación manual: servir con `python3 -m http.server 8000 --bind 127.0.0.1` y abrir `http://127.0.0.1:8000/`; con `file://` la CSP y las peticiones al backend no funcionan igual. Para ver `/soci/` hay que acceder antes. Tailwind viene de CDN, necesita red.
 - Las rutas son relativas al HTML que las contiene (no usar rutas `/...`): `shared/...` desde la raíz y `../shared/...` desde `soci/`. Al mover un archivo, actualiza sus referencias; tras una reestructuración, busca rutas viejas.
-- El backend vive en el proyecto de Apps Script (fuente de verdad y control de versiones). `shared/appsscript/` (`sync.mjs`, `authorize.mjs`, `README`, `.env` y la copia local `files/`) es herramienta de desarrollo local e **ignorada por Git**: no forma parte del repo público. Si se recrea, los valores sensibles (`spreadsheetId`, credenciales de prueba) van en **Script Properties** del proyecto y las credenciales OAuth en `shared/appsscript/.env`.
+- El backend vive en el proyecto de Apps Script (fuente de verdad y control de versiones). Las herramientas (`sync.mjs`, `authorize.mjs`) y la copia del backend están en el repo **privado** `associacioeltirador/tirador-tools`, fuera de este repo. Los valores sensibles (`spreadsheetId`, credenciales de prueba) van en **Script Properties** del proyecto y las credenciales OAuth en el `.env` local de ese repo privado.
 
 ## Idiomas
 
