@@ -1,0 +1,29 @@
+#!/bin/sh
+# Bloqueja commits que introdueixin credencials o identificadors sensibles.
+# Activa'l una vegada per clon: git config core.hooksPath .githooks
+
+set -e
+
+# Fitxers .env: mai es versionen (els .env.example sí)
+env_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env$' || true)
+if [ -n "$env_files" ]; then
+    echo "Commit bloquejat: no versionis fitxers .env." >&2
+    echo "$env_files" >&2
+    exit 1
+fi
+
+# Patrons de credencials reals. Els valors emmascarats (***), buits o les
+# simples mencions a la documentació no compten.
+# Els fitxers de .githooks/ queden fora perquè contenen els propis patrons.
+patterns='GOCSPX-[0-9A-Za-z_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|1//0[0-9A-Za-z_-]{20,}|CLIENT_SECRET=[^[:space:]"'"'"'*][^[:space:]"'"'"']{10,}|REFRESH_TOKEN=[^[:space:]"'"'"'*][^[:space:]"'"'"']{20,}|SCRIPT_ID=[0-9A-Za-z_-]{20,}|spreadsheetId[[:space:]]*[:=][[:space:]]*"[0-9A-Za-z_-]{20,}"'
+
+if git grep --cached -nE "$patterns" -- . ':(exclude).githooks' >/tmp/tirador_secret_hits 2>/dev/null; then
+    echo "Commit bloquejat: possibles secrets als fitxers següents." >&2
+    cat /tmp/tirador_secret_hits >&2
+    echo "Treu-los del codi (Script Properties o .env local) i torna-ho a provar." >&2
+    rm -f /tmp/tirador_secret_hits
+    exit 1
+fi
+
+rm -f /tmp/tirador_secret_hits
+exit 0

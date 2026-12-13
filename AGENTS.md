@@ -33,3 +33,4 @@
 
 - El agente tiene prohibido ejecutar `git commit` por su cuenta. Cuando el trabajo esté listo, debe avisar y proponer un mensaje de commit; el usuario decide y ejecuta el commit.
 - Tampoco debe ejecutar `git push` sin que el usuario lo pida explícitamente.
+- El repo es público: nunca se versionan `.env` ni valores reales de credenciales. Hay un hook en `.githooks/pre-commit` que bloquea `.env`, `GOCSPX-`, refresh tokens, `SCRIPT_ID`, `CLIENT_SECRET` y `spreadsheetId` hardcodeados; se activa con `git config core.hooksPath .githooks`.
